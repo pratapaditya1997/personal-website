@@ -52,7 +52,7 @@ const Now = () => {
         <h1 className="mb-4 text-4xl font-bold tracking-tight text-slate-100">
           What I'm up to these days.
         </h1>
-        <p className="font-mono text-sm text-slate-500">Updated January 2026</p>
+        <p className="font-mono text-sm text-slate-400">Updated January 2026</p>
       </header>
 
       <div className="animate-fade-in-up">
@@ -140,7 +140,7 @@ const Now = () => {
         </Section>
       </div>
 
-      <div className="mt-16 border-t border-slate-800 pt-8 text-sm text-slate-500 italic">
+      <div className="mt-16 border-t border-slate-800 pt-8 text-sm text-slate-400 italic">
         <p>
           This is a "
           <a

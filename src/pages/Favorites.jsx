@@ -95,7 +95,7 @@ export default function Favorites() {
                     </h3>
                     <ExternalLink
                       size={16}
-                      className="text-slate-500 group-hover:text-green-400"
+                      className="text-slate-400 group-hover:text-green-400"
                     />
                   </div>
 

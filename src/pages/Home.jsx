@@ -68,7 +68,7 @@ export default function Home() {
             Latest Essays
           </h2>
           {!loading && (
-            <span className="rounded border border-slate-700 px-2 py-1 font-mono text-xs text-slate-500">
+            <span className="rounded border border-slate-700 px-2 py-1 font-mono text-xs text-slate-400">
               {posts.length} posts
             </span>
           )}
