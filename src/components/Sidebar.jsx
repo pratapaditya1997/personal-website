@@ -11,13 +11,14 @@ import {
   Clock,
 } from 'lucide-react';
 
-const SocialLink = ({ href, icon }) => {
+const SocialLink = ({ href, icon, label }) => {
   const Icon = icon;
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={label}
       className="text-slate-400 transition-colors duration-200 hover:text-green-400"
     >
       <Icon size={24} />
@@ -45,7 +46,9 @@ const Sidebar = ({ isOpen, onClose }) => {
       >
         {/* CLOSE BUTTON (Mobile Only) */}
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Close menu"
           className="absolute top-4 right-4 text-slate-500 hover:text-white md:hidden"
         >
           <X size={24} />
@@ -77,14 +80,17 @@ const Sidebar = ({ isOpen, onClose }) => {
             <SocialLink
               href="https://github.com/pratapaditya1997"
               icon={Github}
+              label="GitHub"
             />
             <SocialLink
               href="https://twitter.com/pratapaditya97_"
               icon={Twitter}
+              label="Twitter"
             />
             <SocialLink
               href="https://linkedin.com/in/pratapaditya1997/"
               icon={Linkedin}
+              label="LinkedIn"
             />
           </div>
         </div>
