@@ -56,13 +56,18 @@ const Sidebar = ({ isOpen, onClose }) => {
           <div className="group relative mb-6">
             <div className="absolute -inset-1 rounded-full bg-green-400 opacity-75 blur transition duration-200 group-hover:opacity-100"></div>
             {/* Increased Size: w-28 -> w-40 */}
-            <img
-              src="/avatar.jpg"
-              alt="Aditya Pratap Singh"
-              loading="eager"
-              fetchPriority="high"
-              className="relative h-40 w-40 rounded-full border-4 border-slate-900 bg-slate-800 object-cover"
-            />
+            <picture className="block">
+              <source srcSet="/avatar.avif" type="image/avif" />
+              <img
+                src="/avatar.jpg"
+                alt="Aditya Pratap Singh"
+                width={320}
+                height={320}
+                loading="eager"
+                fetchPriority="high"
+                className="relative h-40 w-40 rounded-full border-4 border-slate-900 bg-slate-800 object-cover"
+              />
+            </picture>
           </div>
 
           {/* Increased Text Size */}
