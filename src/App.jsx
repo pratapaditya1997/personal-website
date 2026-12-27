@@ -19,7 +19,9 @@ function App() {
         {/* MOBILE HEADER (Visible only on small screens) */}
         <div className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center border-b border-slate-800 bg-slate-900 px-4 md:hidden">
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Open menu"
             className="p-2 text-slate-400 hover:text-green-400"
           >
             <Menu size={24} />
