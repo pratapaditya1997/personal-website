@@ -121,7 +121,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
         {/* 3. Footer */}
         <div className="mt-auto border-t border-slate-800 pt-6 text-center">
-          <p className="font-mono text-xs text-slate-500">© 2026 Aditya P.S.</p>
+          <p className="font-mono text-xs text-slate-400">© 2026 Aditya P.S.</p>
         </div>
       </aside>
     </>

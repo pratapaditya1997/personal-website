@@ -40,7 +40,7 @@ const PostCard = ({ article }) => {
         </p>
       </div>
 
-      <div className="mt-auto flex items-center justify-between border-t border-slate-700 pt-4 font-mono text-xs text-slate-500">
+      <div className="mt-auto flex items-center justify-between border-t border-slate-700 pt-4 font-mono text-xs text-slate-400">
         <div className="flex items-center gap-2">
           <Calendar size={12} />
           <span>{formattedDate}</span>

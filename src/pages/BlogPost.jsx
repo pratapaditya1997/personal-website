@@ -44,7 +44,7 @@ const BlogPost = () => {
       <article>
         {/* Header */}
         <header className="mb-10 border-b border-slate-800 pb-10">
-          <div className="mb-6 flex items-center gap-6 font-mono text-sm text-slate-500">
+          <div className="mb-6 flex items-center gap-6 font-mono text-sm text-slate-400">
             <span className="flex items-center gap-2">
               <Calendar size={14} />
               {new Date(article.pubDate).toLocaleDateString('en-US', {
