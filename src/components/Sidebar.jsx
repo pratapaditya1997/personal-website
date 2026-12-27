@@ -61,8 +61,8 @@ const Sidebar = ({ isOpen, onClose }) => {
               <img
                 src="/avatar.jpg"
                 alt="Aditya Pratap Singh"
-                width={320}
-                height={320}
+                width={160}
+                height={160}
                 loading="eager"
                 fetchPriority="high"
                 className="relative h-40 w-40 rounded-full border-4 border-slate-900 bg-slate-800 object-cover"
