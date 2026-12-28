@@ -16,18 +16,18 @@ function App() {
   return (
     <BrowserRouter>
       <AnalyticsTracker />
-      <div className="flex min-h-screen bg-slate-900 text-slate-200">
+      <div className="flex min-h-screen bg-canvas text-content">
         {/* MOBILE HEADER (Visible only on small screens) */}
-        <div className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center border-b border-slate-800 bg-slate-900 px-4 md:hidden">
+        <div className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center border-b border-line bg-canvas px-4 md:hidden">
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Open menu"
-            className="p-2 text-slate-400 hover:text-green-400"
+            className="p-2 text-muted hover:text-accent"
           >
             <Menu size={24} />
           </button>
-          <span className="ml-4 font-bold text-slate-100">
+          <span className="ml-4 font-bold text-heading">
             Aditya Pratap Singh
           </span>
         </div>
@@ -55,7 +55,7 @@ function App() {
               <div
                 role="status"
                 aria-label="Loading page"
-                className="flex justify-center py-20 text-green-400"
+                className="flex justify-center py-20 text-accent"
               >
                 <Loader2
                   className="animate-spin"

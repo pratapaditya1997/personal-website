@@ -1,11 +1,58 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
-/* Fix: Paint the root background to match the app theme */
-:root,
-html,
-body {
-  background-color: #0f172a; /* This is the hex code for bg-slate-900 */
-  margin: 0;
-  padding: 0;
+/*
+ * Class-based dark mode. The `dark` class is set on <html> by the inline
+ * script in index.html (before first paint) and kept in sync at runtime by
+ * src/utils/theme.js.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic color tokens (light values). Components use these utilities
+ * (bg-canvas, text-muted, border-line, text-accent, ...) so both themes are
+ * defined in one place. All text/background pairs meet WCAG AA (>= 4.5:1).
+ */
+@theme {
+  --color-canvas: var(--color-white);
+  --color-surface: var(--color-slate-100);
+  --color-surface-hover: var(--color-slate-200);
+  --color-line: var(--color-slate-200);
+  --color-line-strong: var(--color-slate-300);
+  --color-heading: var(--color-slate-900);
+  --color-content: var(--color-slate-800);
+  --color-body: var(--color-slate-700);
+  --color-muted: var(--color-slate-600);
+  --color-accent: var(--color-green-800);
+  --color-accent-strong: var(--color-green-900);
+}
+
+@layer base {
+  .dark {
+    --color-canvas: var(--color-slate-900);
+    --color-surface: var(--color-slate-800);
+    --color-surface-hover: var(--color-slate-700);
+    --color-line: var(--color-slate-800);
+    --color-line-strong: var(--color-slate-700);
+    --color-heading: var(--color-slate-100);
+    --color-content: var(--color-slate-200);
+    --color-body: var(--color-slate-300);
+    --color-muted: var(--color-slate-400);
+    --color-accent: var(--color-green-400);
+    --color-accent-strong: var(--color-green-300);
+  }
+
+  /* Paint the root background to match the active theme. */
+  html {
+    color-scheme: light;
+    background-color: var(--color-canvas);
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+  }
 }
