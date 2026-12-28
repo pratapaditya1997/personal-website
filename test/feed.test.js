@@ -5,6 +5,7 @@ import {
   normalizeItem,
   reconcileFeed,
   toIsoDate,
+  validPosts,
 } from '../src/utils/feed.js';
 
 const post = (id, day, extra) => ({
@@ -81,4 +82,33 @@ test('normalizeItem rejects unusable items and unsafe links', () => {
   assert.equal(normalizeItem({ ...base, link: 'javascript:alert(1)' }), null);
   assert.equal(normalizeItem({ ...base }), null);
   assert.equal(normalizeItem(null), null);
+});
+
+test('normalizeItem keeps <...> in rss2json titles, decoding once', () => {
+  const titleOf = (title) =>
+    normalizeItem({
+      title,
+      link: 'https://example.com/p/x',
+      pubDate: '2026-01-02 00:00:00',
+    }).title;
+  assert.equal(titleOf('Using <dialog> in React'), 'Using <dialog> in React');
+  assert.equal(titleOf('Using &lt;dialog&gt;'), 'Using <dialog>');
+  assert.equal(titleOf('&amp;lt;'), '&lt;');
+  assert.equal(titleOf('  Two\n   words '), 'Two words');
+});
+
+test('validPosts rejects empty titles, guids and bad reading times', () => {
+  const good = post('a', '01', { readingMinutes: 3 });
+  assert.deepEqual(validPosts([good, post('b', '02')]).length, 2);
+  const bad = [
+    { title: '' },
+    { title: '   ' },
+    { guid: '' },
+    ...[0, -1, NaN, Infinity, '3', null, {}].map((readingMinutes) => ({
+      readingMinutes,
+    })),
+  ];
+  for (const override of bad) {
+    assert.deepEqual(validPosts([{ ...good, ...override }]), []);
+  }
 });

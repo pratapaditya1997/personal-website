@@ -23,7 +23,8 @@ export const parseSubstackXml = (xml) => {
   });
   const items = parser.parse(xml, true)?.rss?.channel?.item ?? [];
   return normalizeItems(
-    items.map((item) => ({ ...item, content: item['content:encoded'] }))
+    items.map((item) => ({ ...item, content: item['content:encoded'] })),
+    { titleIsDecoded: true }
   );
 };
 
@@ -36,7 +37,10 @@ const SOURCES = [
 export const readFallback = (path = FALLBACK_PATH) => {
   try {
     const { fetchedAt, items } = JSON.parse(readFileSync(path, 'utf8'));
-    return { fetchedAt: fetchedAt || 0, items: validPosts(items) };
+    return {
+      fetchedAt: Number.isFinite(fetchedAt) ? fetchedAt : 0,
+      items: validPosts(items),
+    };
   } catch {
     return { fetchedAt: 0, items: [] };
   }

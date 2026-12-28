@@ -94,6 +94,24 @@ test('loadInitialFeed prefers whichever source is fresher', () => {
   assert.deepEqual(ids(redeployed.items), ['snapshot']);
 });
 
+test('loadInitialFeed reconciles using the injected clock', () => {
+  // Fixed dates: these pass only if `now` reaches reconcileFeed.
+  const now = Date.parse('2026-01-05T12:00:00Z');
+  const older = [post('a', '02'), post('b', '04')];
+  const withRecent = [...older, post('recent', '05')];
+
+  for (const [snapshotAt, cacheAt, snapshotItems, cacheItems] of [
+    [1000, 2000, withRecent, older], // cache is fresher
+    [2000, 1000, older, withRecent], // snapshot is fresher
+  ]) {
+    const storage = memoryStorage();
+    writeCache(cacheItems, cacheAt, storage);
+    const snapshot = { fetchedAt: snapshotAt, items: snapshotItems };
+    const { items } = loadInitialFeed(snapshot, { storage, now });
+    assert.deepEqual(ids(items), ['recent', 'b', 'a']);
+  }
+});
+
 test('revalidateFeed merges new posts and persists them', async () => {
   const storage = memoryStorage();
   const items = await revalidateFeed([post('old', '01')], {

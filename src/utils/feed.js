@@ -32,6 +32,14 @@ const toPlainText = (html) =>
     ? decodeEntities(html.replace(/<[^>]+>/g, '')).trim()
     : '';
 
+// Titles are plain text, so "<dialog>" or "x < y > z" is content, not markup:
+// never strip tags. `decoded` means a parser has already resolved entities.
+const toTitle = (value, decoded) => {
+  if (typeof value !== 'string') return '';
+  const text = decoded ? value : decodeEntities(value);
+  return text.replace(/\s+/g, ' ').trim();
+};
+
 // Returns an ISO string, or null when the value is not a usable date.
 export const toIsoDate = (value) => {
   let input = value;
@@ -51,8 +59,8 @@ const isWebUrl = (value) =>
 
 // Reduces a raw Substack item (from XML or rss2json) to the fields the site
 // renders. The full post body is dropped to keep the bundle and cache small.
-export const normalizeItem = (item) => {
-  const title = toPlainText(item?.title);
+export const normalizeItem = (item, { titleIsDecoded = false } = {}) => {
+  const title = toTitle(item?.title, titleIsDecoded);
   const pubDate = toIsoDate(item?.pubDate);
   if (!title || !pubDate || !isWebUrl(item.link)) return null;
 
@@ -75,14 +83,21 @@ export const validPosts = (posts) =>
     ? posts.filter(
         (post) =>
           typeof post?.title === 'string' &&
+          post.title.trim().length > 0 &&
           typeof post.guid === 'string' &&
+          post.guid.length > 0 &&
+          (post.readingMinutes === undefined ||
+            (Number.isFinite(post.readingMinutes) &&
+              post.readingMinutes > 0)) &&
           isWebUrl(post.link) &&
           toIsoDate(post.pubDate)
       )
     : [];
 
-export const normalizeItems = (items) =>
-  Array.isArray(items) ? items.map(normalizeItem).filter(Boolean) : [];
+export const normalizeItems = (items, options) =>
+  Array.isArray(items)
+    ? items.map((item) => normalizeItem(item, options)).filter(Boolean)
+    : [];
 
 const linkKey = (link) => link?.split(/[?#]/)[0].replace(/\/+$/, '');
 

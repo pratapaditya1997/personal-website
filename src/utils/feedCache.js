@@ -61,8 +61,8 @@ export const loadInitialFeed = (
   if (cache) {
     items =
       cache.fetchedAt >= snapshot.fetchedAt
-        ? reconcileFeed(snapshot.items, cache.items)
-        : reconcileFeed(cache.items, snapshot.items);
+        ? reconcileFeed(snapshot.items, cache.items, now)
+        : reconcileFeed(cache.items, snapshot.items, now);
   }
   return { items, stale: isStale(cache, now) };
 };

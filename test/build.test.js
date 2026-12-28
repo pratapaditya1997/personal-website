@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { getSnapshot, parseSubstackXml } from '../build/substack.js';
+import {
+  getSnapshot,
+  parseSubstackXml,
+  readFallback,
+} from '../build/substack.js';
+import { readLocalArticles } from '../build/articles.js';
 import { buildRss, buildSitemap, escapeXml } from '../build/xml.js';
 
 const nasty = `A & B <c> "d" 'e'`;
@@ -96,4 +104,55 @@ test('getSnapshot tries rss2json when Substack rejects the request', async () =>
         : { ok: false, status: 403 },
   });
   assert.equal(result.items.length, 1);
+});
+
+test('titles containing markup-like text survive XML parsing intact', () => {
+  const titleOf = (xmlTitle) =>
+    parseSubstackXml(`<rss><channel><item>
+      <title>${xmlTitle}</title>
+      <link>https://example.com/p/a</link>
+      <pubDate>Fri, 02 Jan 2026 16:21:08 GMT</pubDate>
+    </item></channel></rss>`)[0].title;
+
+  const escaped = titleOf('Using &lt;dialog&gt; in React');
+  assert.equal(escaped, 'Using <dialog> in React');
+  assert.equal(
+    titleOf('Why O(n) &lt; O(n log n) and x &gt; y'),
+    'Why O(n) < O(n log n) and x > y'
+  );
+  assert.equal(titleOf('<![CDATA[Using <dialog>]]>'), 'Using <dialog>');
+  // Entities are decoded once only; CDATA content is literal.
+  assert.equal(titleOf('Writing &amp;lt; in HTML'), 'Writing &lt; in HTML');
+  assert.equal(titleOf('<![CDATA[The &amp; entity]]>'), 'The &amp; entity');
+
+  const rss = buildRss(
+    [],
+    [{ title: escaped, link: 'https://example.com', pubDate: '2026-01-02' }]
+  );
+  assert.equal(parse(rss).rss.channel.item.title, escaped);
+});
+
+test('readFallback replaces a non-numeric fetchedAt with 0', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'fallback-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const path = join(dir, 'snapshot.json');
+  for (const fetchedAt of ['"123"', '"soon"', '1e999', 'null', '{}']) {
+    writeFileSync(path, `{"fetchedAt":${fetchedAt},"items":[]}`);
+    assert.equal(readFallback(path).fetchedAt, 0, fetchedAt);
+  }
+  writeFileSync(path, '{"fetchedAt":123,"items":[]}');
+  assert.equal(readFallback(path).fetchedAt, 123);
+});
+
+test('readLocalArticles sorts whatever order the filesystem returns', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'articles-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const files = ['c.md', 'a.md', 'notes.txt', 'b.md'];
+  for (const file of files) writeFileSync(join(dir, file), 'Body');
+
+  const articles = readLocalArticles(dir, { readdir: () => [...files] });
+  assert.deepEqual(
+    articles.map((article) => article.slug),
+    ['a', 'b', 'c']
+  );
 });
