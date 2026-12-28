@@ -25,22 +25,22 @@ const PostCard = ({ article }) => {
 
   // Shared CSS Classes
   const cardClasses =
-    'group flex flex-col h-full rounded-xl border border-transparent bg-slate-800 p-6 transition-all duration-300 hover:bg-slate-800/80 hover:shadow-lg hover:ring-1 hover:shadow-green-900/20 hover:ring-green-400 cursor-pointer';
+    'group flex flex-col h-full rounded-xl border border-transparent bg-surface p-6 transition-all duration-300 hover:bg-surface/80 hover:shadow-lg hover:ring-1 hover:shadow-glow/20 hover:ring-accent cursor-pointer';
 
   // The Inner Content
   const cardContent = (
     <>
       <div className="flex-1">
-        <h3 className="mb-3 text-xl leading-tight font-bold text-slate-100 transition-colors group-hover:text-green-400">
+        <h3 className="text-text-strong group-hover:text-accent-hover mb-3 text-xl leading-tight font-bold transition-colors">
           {title}
         </h3>
 
-        <p className="mb-6 text-sm leading-relaxed text-slate-400">
+        <p className="text-text-muted mb-6 text-sm leading-relaxed">
           {cleanDescription}
         </p>
       </div>
 
-      <div className="mt-auto flex items-center justify-between border-t border-slate-700 pt-4 font-mono text-xs text-slate-400">
+      <div className="border-border-strong text-text-muted mt-auto flex items-center justify-between border-t pt-4 font-mono text-xs">
         <div className="flex items-center gap-2">
           <Calendar size={12} />
           <span>{formattedDate}</span>
