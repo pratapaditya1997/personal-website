@@ -10,6 +10,7 @@ import {
   X,
   Clock,
 } from 'lucide-react';
+import ThemeSwitcher from './ThemeSwitcher';
 
 const SocialLink = ({ href, icon, label }) => {
   const Icon = icon;
@@ -19,7 +20,7 @@ const SocialLink = ({ href, icon, label }) => {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="text-slate-400 transition-colors duration-200 hover:text-green-400"
+      className="text-muted transition-colors duration-200 hover:text-accent"
     >
       <Icon size={24} />
     </a>
@@ -34,22 +35,22 @@ const Sidebar = ({ isOpen, onClose }) => {
     flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 font-medium
     ${
       isActive(path)
-        ? 'text-green-400 bg-slate-800'
-        : 'text-slate-400 hover:text-green-400 hover:bg-slate-800/50'
+        ? 'text-accent bg-surface'
+        : 'text-muted hover:text-accent hover:bg-surface/50'
     }
   `;
 
   return (
     <>
       <aside
-        className={`fixed top-0 left-0 z-50 flex h-screen w-80 flex-col border-r border-slate-800 bg-slate-900 p-8 pt-16 transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
+        className={`fixed top-0 left-0 z-50 flex h-screen w-80 flex-col overflow-y-auto border-r border-line bg-canvas p-8 pt-16 transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
       >
         {/* CLOSE BUTTON (Mobile Only) */}
         <button
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="absolute top-4 right-4 text-slate-400 hover:text-white md:hidden"
+          className="absolute top-4 right-4 text-muted hover:text-heading md:hidden"
         >
           <X size={24} />
         </button>
@@ -68,16 +69,16 @@ const Sidebar = ({ isOpen, onClose }) => {
                 height={160}
                 loading="eager"
                 fetchPriority="high"
-                className="relative h-40 w-40 rounded-full border-4 border-slate-900 bg-slate-800 object-cover"
+                className="relative h-40 w-40 rounded-full border-4 border-canvas bg-surface object-cover"
               />
             </picture>
           </div>
 
           {/* Increased Text Size */}
-          <h1 className="text-2xl leading-tight font-bold tracking-wide text-white">
+          <h1 className="text-2xl leading-tight font-bold tracking-wide text-heading">
             Aditya Pratap <br /> Singh
           </h1>
-          <p className="mt-2 font-mono text-base text-green-400">
+          <p className="mt-2 font-mono text-base text-accent">
             Software Engineer
           </p>
 
@@ -125,8 +126,9 @@ const Sidebar = ({ isOpen, onClose }) => {
         </nav>
 
         {/* 3. Footer */}
-        <div className="mt-auto border-t border-slate-800 pt-6 text-center">
-          <p className="font-mono text-xs text-slate-400">© 2026 Aditya P.S.</p>
+        <div className="mt-auto border-t border-line pt-6 text-center">
+          <ThemeSwitcher className="mb-4" />
+          <p className="font-mono text-xs text-muted">© 2026 Aditya P.S.</p>
         </div>
       </aside>
     </>
