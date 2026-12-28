@@ -65,8 +65,10 @@ export default function Favorites() {
         description="A curated list of my favorite essays, podcasts, and books."
         url="https://pratapaditya.com/favorites"
       />
-      <h1 className="mb-2 text-3xl font-bold text-slate-100">Favorites</h1>
-      <p className="mb-10 text-lg text-slate-400">
+      <h1 className="mb-2 text-3xl font-bold text-slate-900 dark:text-slate-100">
+        Favorites
+      </h1>
+      <p className="mb-10 text-lg text-slate-600 dark:text-slate-400">
         A curated list of things I love and recommend.
       </p>
 
@@ -74,7 +76,7 @@ export default function Favorites() {
         {FAVORITES_DATA.map((section) => (
           <div key={section.category}>
             {/* Section Header */}
-            <h2 className="mb-6 flex items-center gap-2 border-b border-slate-800 pb-2 text-xl font-bold text-green-400">
+            <h2 className="mb-6 flex items-center gap-2 border-b border-slate-200 pb-2 text-xl font-bold text-green-700 dark:border-slate-800 dark:text-green-400">
               <section.icon size={20} />
               {section.category}
             </h2>
@@ -87,20 +89,20 @@ export default function Favorites() {
                   href={item.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block rounded-lg bg-slate-800 p-4 transition-all hover:bg-slate-700/80 hover:ring-1 hover:ring-green-400"
+                  className="group block rounded-lg border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-green-600/40 hover:bg-slate-50 hover:ring-1 hover:ring-green-600 dark:border-transparent dark:bg-slate-800 dark:shadow-none dark:hover:border-transparent dark:hover:bg-slate-700/80 dark:hover:ring-green-400"
                 >
                   <div className="flex items-start justify-between">
-                    <h3 className="font-semibold text-slate-200 transition-colors group-hover:text-green-400">
+                    <h3 className="font-semibold text-slate-900 transition-colors group-hover:text-green-700 dark:text-slate-200 dark:group-hover:text-green-400">
                       {item.title}
                     </h3>
                     <ExternalLink
                       size={16}
-                      className="text-slate-400 group-hover:text-green-400"
+                      className="text-slate-600 transition-colors group-hover:text-green-700 dark:text-slate-400 dark:group-hover:text-green-400"
                     />
                   </div>
 
                   {item.author && (
-                    <p className="mt-1 font-mono text-sm text-slate-400">
+                    <p className="mt-1 font-mono text-sm text-slate-600 dark:text-slate-400">
                       by {item.author}
                     </p>
                   )}

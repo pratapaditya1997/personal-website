@@ -52,10 +52,10 @@ export default function Home() {
       />
       {/* Header Section */}
       <header className="mb-12">
-        <h1 className="mb-4 text-4xl font-bold tracking-tight text-slate-100">
+        <h1 className="mb-4 text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Aditya Pratap Singh
         </h1>
-        <p className="max-w-3xl text-xl leading-relaxed text-slate-400">
+        <p className="max-w-3xl text-xl leading-relaxed text-slate-600 dark:text-slate-400">
           Senior Software Engineer. I write about distributed systems,
           engineering leadership, and philosophy. Welcome to my digital garden.
         </p>
@@ -64,11 +64,11 @@ export default function Home() {
       {/* Posts Section */}
       <section>
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-xl font-semibold text-green-400">
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-green-700 dark:text-green-400">
             Latest Essays
           </h2>
           {!loading && (
-            <span className="rounded border border-slate-700 px-2 py-1 font-mono text-xs text-slate-400">
+            <span className="rounded border border-slate-300 px-2 py-1 font-mono text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400">
               {posts.length} posts
             </span>
           )}
@@ -76,7 +76,7 @@ export default function Home() {
 
         {/* Loading State */}
         {loading && (
-          <div className="flex justify-center py-20 text-green-400">
+          <div className="flex justify-center py-20 text-green-700 dark:text-green-400">
             <Loader2 className="animate-spin" size={32} />
           </div>
         )}

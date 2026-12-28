@@ -25,22 +25,22 @@ const PostCard = ({ article }) => {
 
   // Shared CSS Classes
   const cardClasses =
-    'group flex flex-col h-full rounded-xl border border-transparent bg-slate-800 p-6 transition-all duration-300 hover:bg-slate-800/80 hover:shadow-lg hover:ring-1 hover:shadow-green-900/20 hover:ring-green-400 cursor-pointer';
+    'group flex h-full cursor-pointer flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all duration-300 hover:border-green-600/40 hover:shadow-lg hover:shadow-green-900/5 hover:ring-1 hover:ring-green-600 dark:border-transparent dark:bg-slate-800 dark:shadow-none dark:hover:border-transparent dark:hover:bg-slate-800/80 dark:hover:shadow-green-900/20 dark:hover:ring-green-400';
 
   // The Inner Content
   const cardContent = (
     <>
       <div className="flex-1">
-        <h3 className="mb-3 text-xl leading-tight font-bold text-slate-100 transition-colors group-hover:text-green-400">
+        <h3 className="mb-3 text-xl leading-tight font-bold text-slate-900 transition-colors group-hover:text-green-700 dark:text-slate-100 dark:group-hover:text-green-400">
           {title}
         </h3>
 
-        <p className="mb-6 text-sm leading-relaxed text-slate-400">
+        <p className="mb-6 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
           {cleanDescription}
         </p>
       </div>
 
-      <div className="mt-auto flex items-center justify-between border-t border-slate-700 pt-4 font-mono text-xs text-slate-400">
+      <div className="mt-auto flex items-center justify-between border-t border-slate-200 pt-4 font-mono text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400">
         <div className="flex items-center gap-2">
           <Calendar size={12} />
           <span>{formattedDate}</span>
