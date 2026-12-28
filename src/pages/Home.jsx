@@ -2,46 +2,78 @@ import React, { useEffect, useState } from 'react';
 import PostCard from '../components/PostCard';
 import SEO from '../components/SEO';
 import { getLocalArticles } from '../utils/articleLoader';
+import { mergeArticles } from '../utils/articles';
+import {
+  isCacheStale,
+  readFeedCache,
+  writeFeedCache,
+} from '../utils/feedCache';
+import {
+  fetchSubstackPosts,
+  normalizeSubstackItem,
+} from '../utils/substackFeed';
+import snapshotPosts from 'virtual:substack-snapshot';
 import { Loader2 } from 'lucide-react';
 
-const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=https://pratapaditya1997.substack.com/feed`;
+const normalizeSubstackPosts = (posts) =>
+  (Array.isArray(posts) ? posts : [])
+    .filter((post) => post && typeof post === 'object')
+    .map(normalizeSubstackItem);
+
+const getInitialPosts = () => {
+  const localArticles = getLocalArticles();
+  const cached = readFeedCache();
+  const cachedItems =
+    cached && cached.items.length > 0 ? cached.items : snapshotPosts;
+  return mergeArticles(normalizeSubstackPosts(cachedItems), localArticles);
+};
 
 export default function Home() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [posts, setPosts] = useState(getInitialPosts);
+  const [loading, setLoading] = useState(() => posts.length === 0);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const localArticles = getLocalArticles();
+    const cached = readFeedCache();
+    const hasCachedItems =
+      cached && Array.isArray(cached.items) && cached.items.length > 0;
+
+    // Fresh cache: render immediately and skip the background request.
+    if (hasCachedItems && !isCacheStale(cached)) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const refreshFeed = async () => {
       try {
-        let rssArticles = [];
-        try {
-          const response = await fetch(RSS_URL);
-          const data = await response.json();
-          if (data.items) {
-            rssArticles = data.items.map((item) => ({
-              ...item,
-              isLocal: false,
-            }));
-          }
-        } catch (rssError) {
-          console.error('Error fetching Substack feed:', rssError);
+        const fetchedPosts = normalizeSubstackPosts(await fetchSubstackPosts());
+        if (cancelled) return;
+
+        if (fetchedPosts.length > 0) {
+          writeFeedCache(fetchedPosts);
+          const nextPosts = mergeArticles(fetchedPosts, localArticles);
+          setPosts((previousPosts) =>
+            JSON.stringify(previousPosts) === JSON.stringify(nextPosts)
+              ? previousPosts
+              : nextPosts
+          );
         }
-
-        const localArticles = getLocalArticles();
-
-        const allArticles = [...rssArticles, ...localArticles].sort((a, b) => {
-          return new Date(b.pubDate) - new Date(a.pubDate);
-        });
-
-        setPosts(allArticles);
       } catch (error) {
-        console.error('Critical error loading articles:', error);
+        // Keep whatever snapshot/cached posts are already rendered.
+        if (!cancelled) {
+          console.error('Error refreshing Substack feed:', error);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    fetchData();
+    refreshFeed();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
