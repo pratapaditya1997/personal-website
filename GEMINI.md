@@ -22,7 +22,7 @@ A personal portfolio and digital garden built as a React SPA.
   - The project uses **Prettier**. Please respect the `.prettierrc` settings (2 spaces, single quotes).
 
 ## 4. Key Features & Integrations
-- **Substack Feed:** We display articles dynamically. Currently using `rss2json` to proxy the RSS feed (`https://pratapaditya1997.substack.com/feed`) to avoid CORS.
+- **Substack Feed:** A build-time snapshot (`plugins/`) renders immediately; the browser revalidates it through `rss2json` (to avoid CORS) and caches the result in `localStorage`. Feed: `https://pratapaditya1997.substack.com/feed`.
 - **Layout:** A persistent Sidebar layout with a scrollable main content area.
 
 ## 5. AI Assistant Role

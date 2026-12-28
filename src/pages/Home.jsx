@@ -1,47 +1,32 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import snapshot from 'virtual:substack-snapshot';
 import PostCard from '../components/PostCard';
 import SEO from '../components/SEO';
 import { getLocalArticles } from '../utils/articleLoader';
+import { combinePosts, feedCache, revalidateFeed } from '../utils/feed';
+import { postKey } from '../utils/posts';
 import { Loader2 } from 'lucide-react';
 
-const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=https://pratapaditya1997.substack.com/feed`;
-
 export default function Home() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [cache, setCache] = useState(() => feedCache.read());
+  const [refreshing, setRefreshing] = useState(true);
+  const posts = useMemo(
+    () => combinePosts({ cache, snapshot, localPosts: getLocalArticles() }),
+    [cache]
+  );
+  // Only block on the network when there is nothing at all to show.
+  const loading = refreshing && posts.length === 0;
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        let rssArticles = [];
-        try {
-          const response = await fetch(RSS_URL);
-          const data = await response.json();
-          if (data.items) {
-            rssArticles = data.items.map((item) => ({
-              ...item,
-              isLocal: false,
-            }));
-          }
-        } catch (rssError) {
-          console.error('Error fetching Substack feed:', rssError);
-        }
-
-        const localArticles = getLocalArticles();
-
-        const allArticles = [...rssArticles, ...localArticles].sort((a, b) => {
-          return new Date(b.pubDate) - new Date(a.pubDate);
-        });
-
-        setPosts(allArticles);
-      } catch (error) {
-        console.error('Critical error loading articles:', error);
-      } finally {
-        setLoading(false);
-      }
+    let active = true;
+    revalidateFeed({ cache: feedCache, snapshot }).then((entry) => {
+      if (!active) return;
+      if (entry) setCache(entry);
+      setRefreshing(false);
+    });
+    return () => {
+      active = false;
     };
-
-    fetchData();
   }, []);
 
   return (
@@ -83,9 +68,8 @@ export default function Home() {
 
         {/* GRID LAYOUT */}
         <div className="grid gap-6 md:grid-cols-2">
-          {posts.map((post, index) => (
-            // We use 'index' as fallback key because RSS guids might collide with local slugs in rare edge cases
-            <PostCard key={post.guid || index} article={post} />
+          {posts.map((post) => (
+            <PostCard key={postKey(post)} article={post} />
           ))}
         </div>
       </section>

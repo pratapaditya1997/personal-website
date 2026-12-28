@@ -10,7 +10,8 @@ My personal website. The site features a responsive layout, a dynamic Substack i
 - **Styling:** [Tailwind CSS (v4)](https://tailwindcss.com/)
 - **Routing:** [React Router DOM](https://reactrouter.com/)
 - **Icons:** [Lucide React](https://lucide.dev/)
-- **Data:** RSS to JSON (for Substack feed)
+- **Data:** Substack posts snapshotted at build time, refreshed in the browser via RSS to JSON
+- **SEO:** `sitemap.xml` and `rss.xml` generated at build time
 
 ## 🚀 Getting Started
 
@@ -38,6 +39,16 @@ My personal website. The site features a responsive layout, a dynamic Substack i
 
    The app will be available at [http://localhost:5173](http://localhost:5173)
 
+### Scripts
+
+- `npm test` — unit tests (`node:test`)
+- `npm run lint` — ESLint
+- `npm run build` — production build, including `dist/sitemap.xml` and `dist/rss.xml`
+- `npm run snapshot:update` — refresh the committed Substack fallback in `src/data/`
+
+The build fetches the Substack feed and falls back to that committed snapshot if
+the request fails. The dev server always uses the committed snapshot.
+
 ### 📂 Project Structure
 
 ```text
@@ -47,6 +58,8 @@ My personal website. The site features a responsive layout, a dynamic Substack i
 │   ├── App.jsx          # Main Router setup
 │   ├── index.css        # Tailwind imports
 │   └── main.jsx         # Entry point
+├── plugins/             # Build-time Vite plugin (snapshot, sitemap, RSS)
+├── tests/               # Unit tests
 ├── index.html           # Main HTML file
 └── vite.config.js       # Vite configuration
 ```
