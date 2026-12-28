@@ -65,7 +65,7 @@ const BlogPost = () => {
         </header>
 
         {/* Markdown Content */}
-        <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-bold prose-headings:text-heading prose-p:leading-relaxed prose-p:text-muted prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-blockquote:border-l-accent prose-blockquote:text-muted prose-blockquote:italic prose-strong:text-content prose-code:rounded prose-code:bg-surface/50 prose-code:px-1 prose-code:text-accent-strong prose-code:before:content-none prose-code:after:content-none prose-li:text-muted prose-img:rounded-lg">
+        <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-bold prose-headings:text-heading prose-p:leading-relaxed prose-p:text-muted prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-blockquote:border-l-accent prose-blockquote:text-muted prose-blockquote:italic prose-strong:text-content prose-code:rounded prose-code:bg-surface/50 prose-code:px-1 prose-code:text-accent-strong prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-line prose-pre:bg-surface prose-pre:text-content prose-li:text-muted prose-img:rounded-lg [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit">
           <Markdown>{article.content}</Markdown>
         </div>
       </article>

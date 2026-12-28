@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
+import ThemeSwitcher from './components/ThemeSwitcher';
 import Home from './pages/Home';
 import AnalyticsTracker from './components/AnalyticsTracker';
 import { Loader2, Menu } from 'lucide-react';
@@ -27,9 +28,10 @@ function App() {
           >
             <Menu size={24} />
           </button>
-          <span className="ml-4 font-bold text-heading">
+          <span className="ml-4 min-w-0 flex-1 truncate font-bold text-heading">
             Aditya Pratap Singh
           </span>
+          <ThemeSwitcher compact className="ml-2 shrink-0" />
         </div>
 
         {/* OVERLAY (Darkens background when menu is open on mobile) */}
