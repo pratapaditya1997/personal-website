@@ -1,47 +1,65 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import PostCard from '../components/PostCard';
 import SEO from '../components/SEO';
 import { getLocalArticles } from '../utils/articleLoader';
+import { mergePosts, normalizeSubstackItem } from '../utils/feed';
+import { readSubstackCache, writeSubstackCache } from '../utils/substackCache';
+import substackSnapshot from 'virtual:substack-snapshot';
 import { Loader2 } from 'lucide-react';
 
 const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=https://pratapaditya1997.substack.com/feed`;
 
+// Local markdown articles never change at runtime, so load them once.
+const localArticles = getLocalArticles();
+
 export default function Home() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Initial render uses the freshest available source: a present localStorage
+  // cache, otherwise the bundled build-time snapshot. No blocking spinner.
+  const [substackPosts, setSubstackPosts] = useState(() => {
+    const cache = readSubstackCache();
+    return cache && cache.posts.length > 0 ? cache.posts : substackSnapshot;
+  });
+  const [refreshing, setRefreshing] = useState(false);
+
+  const posts = useMemo(
+    () => mergePosts({ local: localArticles, remote: substackPosts }),
+    [substackPosts]
+  );
 
   useEffect(() => {
-    const fetchData = async () => {
+    let active = true;
+    const cache = readSubstackCache();
+
+    // Only revalidate when the cache is missing, empty, or past its TTL.
+    if (cache && !cache.isStale && cache.posts.length > 0) return;
+
+    setRefreshing(true);
+
+    (async () => {
       try {
-        let rssArticles = [];
-        try {
-          const response = await fetch(RSS_URL);
-          const data = await response.json();
-          if (data.items) {
-            rssArticles = data.items.map((item) => ({
-              ...item,
-              isLocal: false,
-            }));
-          }
-        } catch (rssError) {
-          console.error('Error fetching Substack feed:', rssError);
+        const response = await fetch(RSS_URL);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!data || !Array.isArray(data.items)) {
+          throw new Error('Unexpected feed payload');
         }
 
-        const localArticles = getLocalArticles();
+        const freshPosts = data.items.map(normalizeSubstackItem);
+        if (!active) return;
 
-        const allArticles = [...rssArticles, ...localArticles].sort((a, b) => {
-          return new Date(b.pubDate) - new Date(a.pubDate);
-        });
-
-        setPosts(allArticles);
+        setSubstackPosts(freshPosts);
+        writeSubstackCache(freshPosts);
       } catch (error) {
-        console.error('Critical error loading articles:', error);
+        // Never wipe already-rendered snapshot/cached posts on failure.
+        console.error('Error refreshing Substack feed:', error);
       } finally {
-        setLoading(false);
+        if (active) setRefreshing(false);
       }
-    };
+    })();
 
-    fetchData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -66,25 +84,24 @@ export default function Home() {
         <div className="mb-6 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-xl font-semibold text-accent">
             Latest Essays
+            {refreshing && (
+              <Loader2
+                className="animate-spin"
+                size={16}
+                aria-label="Refreshing essays"
+              />
+            )}
           </h2>
-          {!loading && (
-            <span className="rounded border border-line-strong px-2 py-1 font-mono text-xs text-muted">
-              {posts.length} posts
-            </span>
-          )}
+          <span className="rounded border border-line-strong px-2 py-1 font-mono text-xs text-muted">
+            {posts.length} posts
+          </span>
         </div>
-
-        {/* Loading State */}
-        {loading && (
-          <div className="flex justify-center py-20 text-accent">
-            <Loader2 className="animate-spin" size={32} />
-          </div>
-        )}
 
         {/* GRID LAYOUT */}
         <div className="grid gap-6 md:grid-cols-2">
           {posts.map((post, index) => (
-            // We use 'index' as fallback key because RSS guids might collide with local slugs in rare edge cases
+            // We use 'index' as fallback key because RSS guids might collide
+            // with local slugs in rare edge cases.
             <PostCard key={post.guid || index} article={post} />
           ))}
         </div>

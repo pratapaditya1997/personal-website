@@ -12,7 +12,7 @@ const PostCard = ({ article }) => {
     day: 'numeric',
   });
 
-  const minutes = calculateReadingTime(content || '');
+  const minutes = calculateReadingTime(content || description || '');
   const readingTime = `${minutes} min read`;
 
   const cleanDescription = (() => {
