@@ -10,7 +10,7 @@ My personal website. The site features a responsive layout, a dynamic Substack i
 - **Styling:** [Tailwind CSS (v4)](https://tailwindcss.com/)
 - **Routing:** [React Router DOM](https://reactrouter.com/)
 - **Icons:** [Lucide React](https://lucide.dev/)
-- **Data:** RSS to JSON (for Substack feed)
+- **Data:** Build-time Substack snapshot, refreshed in the browser via RSS to JSON
 
 ## 🚀 Getting Started
 
@@ -38,9 +38,24 @@ My personal website. The site features a responsive layout, a dynamic Substack i
 
    The app will be available at [http://localhost:5173](http://localhost:5173)
 
+### 🧪 Tests
+
+```bash
+npm test
+```
+
+### 📰 Feeds
+
+`npm run build` fetches the Substack feed, bundles it into the homepage, and
+generates `dist/sitemap.xml` and `dist/rss.xml`. If the fetch fails, the build
+uses the committed `build/substack-snapshot.json`; refresh it with
+`npm run snapshot`.
+
 ### 📂 Project Structure
 
 ```text
+├── build/               # Vite plugin: Substack snapshot, sitemap, RSS
+├── test/                # Unit tests (node:test)
 ├── src/
 │   ├── components/      # Reusable UI (Sidebar, PostCard)
 │   ├── pages/           # Page views (Home, About, Projects)

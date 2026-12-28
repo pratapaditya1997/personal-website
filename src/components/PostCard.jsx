@@ -12,7 +12,8 @@ const PostCard = ({ article }) => {
     day: 'numeric',
   });
 
-  const minutes = calculateReadingTime(content || '');
+  // Substack posts carry a precomputed value since their body isn't kept.
+  const minutes = article.readingMinutes ?? calculateReadingTime(content || '');
   const readingTime = `${minutes} min read`;
 
   const cleanDescription = (() => {

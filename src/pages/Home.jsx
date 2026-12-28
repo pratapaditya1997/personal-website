@@ -1,48 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import PostCard from '../components/PostCard';
 import SEO from '../components/SEO';
 import { getLocalArticles } from '../utils/articleLoader';
+import { mergePosts } from '../utils/feed';
+import { useSubstackFeed } from '../utils/useSubstackFeed';
 import { Loader2 } from 'lucide-react';
 
-const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=https://pratapaditya1997.substack.com/feed`;
-
 export default function Home() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        let rssArticles = [];
-        try {
-          const response = await fetch(RSS_URL);
-          const data = await response.json();
-          if (data.items) {
-            rssArticles = data.items.map((item) => ({
-              ...item,
-              isLocal: false,
-            }));
-          }
-        } catch (rssError) {
-          console.error('Error fetching Substack feed:', rssError);
-        }
-
-        const localArticles = getLocalArticles();
-
-        const allArticles = [...rssArticles, ...localArticles].sort((a, b) => {
-          return new Date(b.pubDate) - new Date(a.pubDate);
-        });
-
-        setPosts(allArticles);
-      } catch (error) {
-        console.error('Critical error loading articles:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+  const { posts: substackPosts, isRefreshing } = useSubstackFeed();
+  const posts = mergePosts(substackPosts, getLocalArticles());
+  // Only block on the network when there is nothing at all to show.
+  const loading = isRefreshing && posts.length === 0;
 
   return (
     <div className="mx-auto max-w-5xl pt-4 pb-20">
@@ -83,9 +51,8 @@ export default function Home() {
 
         {/* GRID LAYOUT */}
         <div className="grid gap-6 md:grid-cols-2">
-          {posts.map((post, index) => (
-            // We use 'index' as fallback key because RSS guids might collide with local slugs in rare edge cases
-            <PostCard key={post.guid || index} article={post} />
+          {posts.map((post) => (
+            <PostCard key={post.guid} article={post} />
           ))}
         </div>
       </section>
