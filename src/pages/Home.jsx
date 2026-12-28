@@ -1,48 +1,94 @@
 import React, { useEffect, useState } from 'react';
+import substackSnapshot from 'virtual:substack-snapshot';
 import PostCard from '../components/PostCard';
 import SEO from '../components/SEO';
 import { getLocalArticles } from '../utils/articleLoader';
+import {
+  areArticlesEqual,
+  getInitialRemoteArticles,
+  getSafeLocalStorage,
+  mergeAndSortArticles,
+  writeFeedCache,
+} from '../utils/feedCache';
 import { Loader2 } from 'lucide-react';
 
 const RSS_URL = `https://api.rss2json.com/v1/api.json?rss_url=https://pratapaditya1997.substack.com/feed`;
 
 export default function Home() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialState] = useState(() => {
+    const localArticles = getLocalArticles();
+    const storage = getSafeLocalStorage();
+    const initialRemote = getInitialRemoteArticles({
+      storage,
+      snapshot: substackSnapshot,
+    });
+    const mergedPosts = mergeAndSortArticles(
+      initialRemote.items,
+      localArticles,
+    );
+    return {
+      mergedPosts,
+      localArticles,
+      shouldRevalidate: initialRemote.shouldRevalidate,
+    };
+  });
+
+  const [posts, setPosts] = useState(initialState.mergedPosts);
+  const [loading, setLoading] = useState(
+    initialState.mergedPosts.length === 0 && initialState.shouldRevalidate,
+  );
 
   useEffect(() => {
-    const fetchData = async () => {
+    if (!initialState.shouldRevalidate) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const revalidate = async () => {
       try {
-        let rssArticles = [];
-        try {
-          const response = await fetch(RSS_URL);
-          const data = await response.json();
-          if (data.items) {
-            rssArticles = data.items.map((item) => ({
-              ...item,
-              isLocal: false,
-            }));
-          }
-        } catch (rssError) {
-          console.error('Error fetching Substack feed:', rssError);
+        const response = await fetch(RSS_URL, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
         }
+        const data = await response.json();
 
-        const localArticles = getLocalArticles();
+        if (!cancelled && Array.isArray(data?.items) && data.items.length > 0) {
+          const rssArticles = data.items.map((item) => ({
+            ...item,
+            isLocal: false,
+          }));
 
-        const allArticles = [...rssArticles, ...localArticles].sort((a, b) => {
-          return new Date(b.pubDate) - new Date(a.pubDate);
-        });
+          writeFeedCache(getSafeLocalStorage(), rssArticles);
 
-        setPosts(allArticles);
-      } catch (error) {
-        console.error('Critical error loading articles:', error);
+          const nextPosts = mergeAndSortArticles(
+            rssArticles,
+            initialState.localArticles,
+          );
+
+          setPosts((prevPosts) =>
+            areArticlesEqual(prevPosts, nextPosts) ? prevPosts : nextPosts,
+          );
+        }
+      } catch (rssError) {
+        if (rssError?.name !== 'AbortError') {
+          console.warn('Background Substack revalidation failed:', rssError);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchData();
-  }, []);
+    revalidate();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [initialState]);
 
   return (
     <div className="mx-auto max-w-5xl pt-4 pb-20">
