@@ -10,3 +10,10 @@
 
 [dev]
   command = "npm run dev"
+
+# SPA fallback: serve index.html for client-side routes. Without `force`,
+# existing static files still take precedence.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

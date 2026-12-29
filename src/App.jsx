@@ -10,6 +10,7 @@ const About = lazy(() => import('./pages/About'));
 const Favorites = lazy(() => import('./pages/Favorites'));
 const Now = lazy(() => import('./pages/Now'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -73,6 +74,7 @@ function App() {
               <Route path="/favorites" element={<Favorites />} />
               <Route path="/now" element={<Now />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </main>
