@@ -17,3 +17,14 @@ test('netlify.toml defines an SPA fallback rewrite to index.html', () => {
 test('SPA fallback does not force-rewrite existing static assets', () => {
   assert.doesNotMatch(toml, /^\s*force\s*=\s*true\b/m);
 });
+
+test('public/robots.txt exists so the SPA fallback cannot serve HTML for it', () => {
+  const robotsPath = fileURLToPath(
+    new URL('../public/robots.txt', import.meta.url)
+  );
+  const robots = readFileSync(robotsPath, 'utf8');
+  assert.match(robots, /^User-agent: \*$/m);
+  assert.match(robots, /^Allow: \/$/m);
+  assert.match(robots, /^Sitemap: https:\/\/pratapaditya\.com\/sitemap\.xml$/m);
+  assert.doesNotMatch(robots, /^Disallow: \/$/m);
+});
