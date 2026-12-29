@@ -12,7 +12,7 @@
 - [x] Create Layout (Sidebar + Main Content)
 - [x] Integrate Substack RSS Feed
 - [x] **Icons:** Add a favicon (replace default Vite logo)
-- [ ] **404:** Create a custom "Page Not Found" component
+- [x] **404:** Create a custom "Page Not Found" component
 - [ ] **Analytics:** Add Google Analytics or simple tracking script
 - [ ] **Content:** Add support for tagging the articles
 - [ ] **Content:** Add the missing articles to Substack RSS feed. But try to add them back-dated on their actual post date.
